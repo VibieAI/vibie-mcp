@@ -1,26 +1,32 @@
 # Vibie MCP Server
 
-Connect AI coding agents and MCP-compatible tools directly to your [Vibie](https://vibie.ai) Library and Canvas documents.
+Connect your AI coding agent to your [Vibie](https://vibie.ai) Library and Canvas documents.
 
-Vibie is the self-organizing AI agent. With Vibie's hosted External MCP Server, tools such as Claude Code, Cursor, Codex, and Antigravity can list, search, read, create, and update documents in your Vibie Library using a personal access token.
+Vibie is the self-organizing AI agent. This is its hosted MCP server. With it, Claude Code, Cursor, Codex, VS Code, Cline and Antigravity can list, search, read, create and update documents in your Vibie Library.
 
-## Server Endpoint
+Vibie runs the server, so there is nothing to install. You need a Vibie account and an access token.
 
-- **URL:** `https://vibie.ai/api/mcp`
-- **Transport:** Streamable HTTP (standard MCP web transport, stateless POST requests)
-- **Authentication:** `Authorization: Bearer <your-vibie-access-token>`
-- **Rate limit:** 60 requests per minute per token
+| | |
+|---|---|
+| **Server address** | `https://vibie.ai/api/mcp` |
+| **Transport** | Streamable HTTP |
+| **Sign-in** | `Authorization: Bearer YOUR_VIBIE_TOKEN` |
+| **Limit** | 60 requests per minute for each token |
+| **MCP Registry name** | `io.github.VibieAI/vibie-mcp` |
 
-## Quick Setup
+## Get a token
 
 1. Sign in to [Vibie](https://vibie.ai).
-2. Open **Settings** and go to **API keys**.
-3. Under **Vibie access tokens**, enter a token name, choose **Read only** or **Read and write**, pick an expiry (90 days, 1 year, or Never), and click **Create token**.
-4. Click **Copy setup for coding agent** to copy the ready-to-paste client configuration with your live token, or copy the token alone and paste it into one of the client configs below.
+2. Open **Settings**, then **API keys**.
+3. Under **Vibie access tokens**, name the token. Choose **Read only** or **Read and write**, and choose when it ends: 90 days, 1 year or never.
+4. Click **Create token**.
+5. Click **Copy setup for coding agent** and paste the text into your agent. You can also copy only the token and use a setup below.
 
-Tokens are shown only once at creation. Vibie stores only a SHA-256 hash of each token. You can revoke any token at any time from **Settings → API keys**.
+Vibie shows the token once. You can revoke it at any time in the same place.
 
-## Client Configuration
+## Set up your client
+
+Replace `YOUR_VIBIE_TOKEN` with your token. Keep the token out of files that you share or commit.
 
 ### Claude Code
 
@@ -29,7 +35,9 @@ claude mcp add --transport http vibie https://vibie.ai/api/mcp \
   --header "Authorization: Bearer YOUR_VIBIE_TOKEN"
 ```
 
-### Cursor, Codex, Antigravity, and other JSON MCP clients
+### Cursor
+
+Add this to `~/.cursor/mcp.json`:
 
 ```json
 {
@@ -44,26 +52,115 @@ claude mcp add --transport http vibie https://vibie.ai/api/mcp \
 }
 ```
 
-## Available Tools
+### Codex
 
-A **Read only** token sees only the three read tools. A **Read and write** token sees all five tools.
+Save the token in an environment variable named `VIBIE_TOKEN`. Then add this to `~/.codex/config.toml`:
 
-| Tool | Access | What it does |
+```toml
+[mcp_servers.vibie]
+url = "https://vibie.ai/api/mcp"
+bearer_token_env_var = "VIBIE_TOKEN"
+```
+
+### VS Code
+
+Add this to `.vscode/mcp.json`. VS Code asks for the token the first time.
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "vibie-token",
+      "description": "Vibie access token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "vibie": {
+      "type": "http",
+      "url": "https://vibie.ai/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:vibie-token}"
+      }
+    }
+  }
+}
+```
+
+### Cline
+
+Add this to Cline's MCP settings file. The `type` line is needed.
+
+```json
+{
+  "mcpServers": {
+    "vibie": {
+      "type": "streamableHttp",
+      "url": "https://vibie.ai/api/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_VIBIE_TOKEN"
+      },
+      "disabled": false
+    }
+  }
+}
+```
+
+### Antigravity
+
+Add this to `~/.gemini/config/mcp_config.json`. Antigravity uses `serverUrl`, not `url`.
+
+```json
+{
+  "mcpServers": {
+    "vibie": {
+      "serverUrl": "https://vibie.ai/api/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_VIBIE_TOKEN"
+      }
+    }
+  }
+}
+```
+
+### Check that it works
+
+Ask your agent: "List my newest Vibie files." It should call `vibie_list_files` and show file names from your Library.
+
+## Tools
+
+A **Read only** token shows the first three tools. A **Read and write** token shows all five.
+
+| Tool | Access | What it does | Inputs |
+|---|---|---|---|
+| `vibie_list_files` | Read | Lists your newest Library files and Canvas documents. | `limit` (1 to 100, default 20), `fileType` |
+| `vibie_search_files` | Read | Finds files by words in the file name, short title or summary. It does not search the text inside files. | `query` (required), `limit` (1 to 50, default 20) |
+| `vibie_read_file` | Read | Returns the text and current version of one file. | `fileId` (required) |
+| `vibie_create_document` | Read and write | Creates a Markdown document and returns its ID, version and link. | `fileName` (required), `content`, `topicNames` |
+| `vibie_update_document` | Read and write | Replaces the whole text of a document, CSV, JSON, HTML or code file. | `fileId`, `content`, `expectedVersion` (all required) |
+
+An update must carry the version that the agent last read. If the document changed since then, nothing is saved and the agent reads it again first. Earlier text stays in the file's History, so you can bring it back.
+
+There are no tools that delete files or upload pictures.
+
+## If something goes wrong
+
+| Answer | Meaning | What to do |
 |---|---|---|
-| `vibie_list_files` | Read | Lists your newest Library files and Canvas documents, optionally filtered by file type. |
-| `vibie_search_files` | Read | Searches Library files by file name, short title, and summary. |
-| `vibie_read_file` | Read | Reads the text content and current version number of a text-based Library file. |
-| `vibie_create_document` | Read and write | Creates a new Markdown document in your Library (optionally placed in named topics) and returns its ID, version, and link. |
-| `vibie_update_document` | Read and write | Updates the content of an editable text file (Markdown, CSV, JSON, HTML, or code). Requires the version number you last read so concurrent edits in Canvas are never silently overwritten. |
+| `401` | The token is missing, wrong, ended or revoked. | Create a new token in **Settings**, then **API keys**. |
+| `429` | More than 60 requests in one minute. | Wait a minute and try again. |
+| `503` | Vibie could not check the account for a moment. | Try again shortly. |
+| `VERSION_CONFLICT` | The document changed after the agent read it. | Read the file again, then update it. |
+| Only three tools appear | The token is **Read only**. | Create a **Read and write** token. |
 
-## Safety and Version History
+## Help and links
 
-- Every update saved through MCP is recorded in the file's History as made by a connected app, keeping earlier versions so any edit can be restored.
-- No MCP tool can delete files or upload binary files to your Library.
-- Browser sign-in cookies are never accepted on `/api/mcp`, and MCP tokens cannot open any other Vibie route.
+- Questions and problems: [open an issue](https://github.com/VibieAI/vibie-mcp/issues) or write to support@vibie.ai
+- Website: [vibie.ai](https://vibie.ai)
+- Help center: [vibie.ai/help](https://vibie.ai/help)
+- Plans: [vibie.ai/pricing](https://vibie.ai/pricing)
 
-## Links
+## License
 
-- Website: [https://vibie.ai](https://vibie.ai)
-- Help center: [https://vibie.ai/help](https://vibie.ai/help)
-- Pricing: [https://vibie.ai/pricing](https://vibie.ai/pricing)
+The files in this repository use the [MIT License](LICENSE). Vibie itself is a hosted service.

@@ -1,0 +1,143 @@
+{
+  "identifier": "vibieai-vibie-mcp",
+  "name": "Vibie",
+  "version": "1.0.0",
+  "author": "Vibie",
+  "authorUrl": "https://github.com/VibieAI",
+  "category": "productivity",
+  "cloudEndpoint": "https://vibie.ai/api/mcp",
+  "description": "Hosted MCP server for Vibie, the self-organizing AI agent. List, search, read, create and update the files and documents in your Vibie Library from your coding agent.",
+  "homepage": "https://github.com/VibieAI/vibie-mcp",
+  "icon": "https://raw.githubusercontent.com/VibieAI/vibie-mcp/main/logo.png",
+  "tags": [
+    "documents",
+    "knowledge-base",
+    "productivity",
+    "remote",
+    "ai-agent"
+  ],
+  "tools": [
+    {
+      "name": "vibie_list_files",
+      "description": "List the newest files and Canvas documents in the user's Vibie Library, newest first. Use it to browse recent files. Use vibie_search_files when you know words from the name or summary. Returns the ID, name, type and version of each file, not the text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "How many files to return. Default 20."
+          },
+          "fileType": {
+            "type": "string",
+            "description": "Return only this file type, for example md, csv or pdf.",
+            "maxLength": 20
+          }
+        }
+      }
+    },
+    {
+      "name": "vibie_search_files",
+      "description": "Find files and Canvas documents by words in the file name, short title or summary. It does not search the text inside files. Returns the ID, name, type and version of each match. Use vibie_read_file to get the text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Words to look for in the file name, short title or summary.",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "How many files to return. Default 20."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "vibie_read_file",
+      "description": "Read the text and current version of one file or Canvas document. Call it before vibie_update_document, which needs this version. Files without text, such as pictures, return an error.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "description": "File ID from vibie_list_files or vibie_search_files.",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "fileId"
+        ]
+      }
+    },
+    {
+      "name": "vibie_create_document",
+      "description": "Create a new Markdown document in the Vibie Library. Returns its ID, version and link. Use vibie_update_document to change a document that exists. Needs a Read and write token.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "description": "Name of the new document.",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "content": {
+            "type": "string",
+            "description": "Markdown text of the document. Empty when left out.",
+            "maxLength": 200000
+          },
+          "topicNames": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "Names of the Vibie topics to place the document in."
+          }
+        },
+        "required": [
+          "fileName"
+        ]
+      }
+    },
+    {
+      "name": "vibie_update_document",
+      "description": "Replace the whole text of a document, CSV, JSON, HTML or code file. Send the full new text, not only the changed part. If the file changed after you read it, nothing is saved and the answer is VERSION_CONFLICT: read it again first. The earlier text stays in the file's History. Needs a Read and write token.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "description": "ID of the file to change.",
+            "format": "uuid"
+          },
+          "content": {
+            "type": "string",
+            "description": "The full new text of the file.",
+            "maxLength": 200000
+          },
+          "expectedVersion": {
+            "type": "string",
+            "description": "The version that vibie_read_file returned last.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "fileId",
+          "content",
+          "expectedVersion"
+        ]
+      }
+    }
+  ]
+}
