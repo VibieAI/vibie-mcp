@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.vibie/vibie-mcp",
+  "title": "Vibie",
+  "description": "Connect AI coding agents to your Vibie Library and Canvas documents over Streamable HTTP.",
+  "websiteUrl": "https://vibie.ai",
+  "repository": {
+    "url": "https://github.com/VibieAI/vibie-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://vibie.ai/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer token created in Vibie under Settings -> API keys -> Vibie access tokens",
+          "isRequired": true,
+          "isSecret": true,
+          "value": "Bearer {vibie_access_token}"
+        }
+      ]
+    }
+  ]
+}
