@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "ai.vibie/vibie-mcp",
+  "name": "io.github.VibieAI/vibie-mcp",
   "title": "Vibie",
   "description": "Connect AI coding agents to your Vibie Library and Canvas documents over Streamable HTTP.",
   "websiteUrl": "https://vibie.ai",
