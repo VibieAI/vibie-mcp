@@ -137,10 +137,12 @@ A **Read only** token shows the first three tools. A **Read and write** token sh
 | `vibie_list_files` | Read | Lists your newest Library files and Canvas documents. | `limit` (1 to 100, default 20), `fileType` |
 | `vibie_search_files` | Read | Finds files by words in the file name, short title or summary. It does not search the text inside files. | `query` (required), `limit` (1 to 50, default 20) |
 | `vibie_read_file` | Read | Returns the text and current version of one file. | `fileId` (required) |
-| `vibie_create_document` | Read and write | Creates a Markdown document and returns its ID, version and link. | `fileName` (required), `content`, `topicNames` |
-| `vibie_update_document` | Read and write | Replaces the whole text of a document, CSV, JSON, HTML or code file. | `fileId`, `content`, `expectedVersion` (all required) |
+| `vibie_create_document` | Read and write | Creates a Markdown document and returns its ID, version and link. A file name that ends in another text type, such as .csv, creates that type. | `fileName` (required), `content`, `topicNames` |
+| `vibie_update_document` | Read and write | Replaces the whole text of a document, CSV, JSON, HTML or code file. Interactive apps made by Vibie cannot be updated. | `fileId`, `content`, `expectedVersion` (all required) |
 
 An update must carry the version that the agent last read. If the document changed since then, nothing is saved and the agent reads it again first. Earlier text stays in the file's History, so you can bring it back.
+
+`topicNames` uses only topics that are already pinned in your Vibie. Other names are left out.
 
 There are no tools that delete files or upload pictures.
 
@@ -152,6 +154,10 @@ There are no tools that delete files or upload pictures.
 | `429` | More than 60 requests in one minute. | Wait a minute and try again. |
 | `503` | Vibie could not check the account for a moment. | Try again shortly. |
 | `VERSION_CONFLICT` | The document changed after the agent read it. | Read the file again, then update it. |
+| `NOT_FOUND` | No file with this ID in your Library. | List or search again and use the ID from the answer. |
+| `INVALID_INPUT` | The file has no text to read or change, or an input is wrong. | Use a text file, and check the inputs. |
+| `STORAGE_FULL` | Your Vibie storage is full. | Free some space in Vibie, then try again. |
+| `INTERNAL` | Something failed in Vibie. | Try again. If it happens again, write to us. |
 | Only three tools appear | The token is **Read only**. | Create a **Read and write** token. |
 
 ## Help and links

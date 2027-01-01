@@ -80,7 +80,7 @@
     },
     {
       "name": "vibie_create_document",
-      "description": "Create a new Markdown document in the Vibie Library. Returns its ID, version and link. Use vibie_update_document to change a document that exists. Needs a Read and write token.",
+      "description": "Create a new Markdown document in the Vibie Library. A file name that ends in another text type, such as .csv, creates that type. Returns its ID, version and link. Use vibie_update_document to change a document that exists. Needs a Read and write token.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -102,7 +102,7 @@
               "type": "string",
               "maxLength": 200
             },
-            "description": "Names of the Vibie topics to place the document in."
+            "description": "Names of topics already pinned in the user's Vibie. Other names are left out."
           }
         },
         "required": [
@@ -112,7 +112,7 @@
     },
     {
       "name": "vibie_update_document",
-      "description": "Replace the whole text of a document, CSV, JSON, HTML or code file. Send the full new text, not only the changed part. If the file changed after you read it, nothing is saved and the answer is VERSION_CONFLICT: read it again first. The earlier text stays in the file's History. Needs a Read and write token.",
+      "description": "Replace the whole text of a document, CSV, JSON, HTML or code file. Interactive apps made by Vibie are refused. Send the full new text, not only the changed part. If the file changed after you read it, nothing is saved and the answer is VERSION_CONFLICT: read it again first. The earlier text stays in the file's History. Needs a Read and write token.",
       "inputSchema": {
         "type": "object",
         "properties": {
